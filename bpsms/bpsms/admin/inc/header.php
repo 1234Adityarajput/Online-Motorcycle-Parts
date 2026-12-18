@@ -52,6 +52,6 @@
     <script>
         var _base_url_ = '<?php echo base_url ?>';
     </script>
-    <script src="<?php echo base_url ?>dist/js/script.js"></script>
+    <script src="<?php echo base_url ?>dist/js/script.js?v=2"></script>
 
   </head>

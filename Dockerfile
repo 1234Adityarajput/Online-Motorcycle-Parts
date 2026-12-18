@@ -19,8 +19,14 @@ RUN { \
         echo 'post_max_size = 20M'; \
     } > /usr/local/etc/php/conf.d/production.ini
 
-# Allow .htaccess overrides
-RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+# Allow .htaccess overrides and fix reverse-proxy directory redirects (strip internal :10000 port)
+RUN sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
+    && { \
+        echo 'SetEnvIf X-Forwarded-Proto "^https$" IS_HTTPS_PROXY=1'; \
+        echo 'Header always edit Location "^http://([^:/]+):[0-9]+(/.*)$" "https://$1$2" env=IS_HTTPS_PROXY'; \
+        echo 'Header always edit Location "^http://([^:/]+):[0-9]+(/.*)$" "http://$1$2" env=!IS_HTTPS_PROXY'; \
+    } > /etc/apache2/conf-available/proxy-redirects.conf \
+    && a2enconf proxy-redirects
 
 WORKDIR /var/www/html
 COPY bpsms/bpsms/ /var/www/html/
