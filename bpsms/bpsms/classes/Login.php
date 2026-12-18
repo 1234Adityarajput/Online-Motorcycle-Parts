@@ -36,9 +36,20 @@ class Login extends DBConnection {
 		}
 	}
 	public function logout(){
-		if($this->settings->sess_des()){
-			redirect('admin/login.php');
+		$this->settings->sess_des();
+		$_SESSION = array();
+		if (ini_get('session.use_cookies')) {
+			$params = session_get_cookie_params();
+			setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
 		}
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_destroy();
+		}
+		if (!headers_sent()) {
+			header('Location: ' . base_url . 'admin/login.php');
+			exit;
+		}
+		redirect('admin/login.php');
 	}
 	public function login_client(){
 		extract($_POST);
@@ -72,9 +83,20 @@ class Login extends DBConnection {
 		return json_encode($resp);
 	}
 	public function logout_client(){
-		if($this->settings->sess_des()){
-			redirect('?');
+		$this->settings->sess_des();
+		$_SESSION = array();
+		if (ini_get('session.use_cookies')) {
+			$params = session_get_cookie_params();
+			setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
 		}
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_destroy();
+		}
+		if (!headers_sent()) {
+			header('Location: ' . base_url);
+			exit;
+		}
+		redirect('?');
 	}
 }
 $action = !isset($_GET['f']) ? 'none' : strtolower($_GET['f']);
