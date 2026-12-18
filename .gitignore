@@ -1,0 +1,14 @@
+# Environment files & secrets (never commit)
+.env
+.env.*
+!.env.example
+bpsms/bpsms/.env
+bpsms/bpsms/.env.*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+
+# Backup files if local-only (keep .original or ignore? Wait: keeping .original in git or not? Let's keep .original tracked or only ignore tmp/logs)
+*.tmp

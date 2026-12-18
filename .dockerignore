@@ -1,0 +1,9 @@
+.git
+.gitignore
+.env
+.env.*
+*.original
+*.log
+*.tmp
+bpsms/bpsms/.env
+bpsms/bpsms/.env.*
