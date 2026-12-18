@@ -3,6 +3,16 @@
  * Cloudflare D1 REST API client with a mysqli-compatible interface for PHP 8+.
  */
 
+if (!defined('MYSQLI_ASSOC')) {
+    define('MYSQLI_ASSOC', 1);
+}
+if (!defined('MYSQLI_NUM')) {
+    define('MYSQLI_NUM', 2);
+}
+if (!defined('MYSQLI_BOTH')) {
+    define('MYSQLI_BOTH', 3);
+}
+
 class D1Result {
     /** @var array<int, array<string, mixed>> */
     private $rows;
