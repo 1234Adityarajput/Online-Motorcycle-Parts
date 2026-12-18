@@ -15,6 +15,7 @@
         <div class="row row-cols-sm-1 row-cols-md-2 row-cols-xl-4">
             <?php 
                 $products = $conn->query("SELECT p.*,b.name as brand, c.category FROM `product_list` p inner join brand_list b on p.brand_id = b.id inner join `categories` c on p.category_id = c.id where p.delete_flag = 0 and p.status = 1 order by RANDOM() limit 4");
+                if($products):
                 while($row= $products->fetch_assoc()):
             ?>
                 <a class="col px-1 py-2 text-decoration-none text-dark product-item" href ="./?p=products/view_product&id=<?= $row['id'] ?>">
@@ -33,7 +34,7 @@
                         </div>
                     </div>
                 </a>
-            <?php endwhile; ?>
+            <?php endwhile; endif; ?>
         </div>
     </div>
 </section>

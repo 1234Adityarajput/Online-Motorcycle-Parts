@@ -75,7 +75,7 @@
         left:0;
         width:100%;
         height:100%;
-        background-image:url(<?php echo base_url.$_settings->info('cover') ?>);
+        background-image:url(<?php echo validate_image($_settings->info('cover')) ?>);
         background-repeat: no-repeat;
         background-position: center center;
         background-size: cover;
