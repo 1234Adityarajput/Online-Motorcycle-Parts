@@ -1,6 +1,15 @@
 <IfModule mod_rewrite.c>
 Header set Access-Control-Allow-Origin "*"
 RewriteEngine on
+
+# Ensure /admin redirects cleanly without internal port leaks
+RewriteCond %{THE_REQUEST} \s/+admin(?:\s|\?) [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} =https [NC]
+RewriteRule ^admin$ https://%{HTTP_HOST}/admin/ [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+admin(?:\s|\?) [NC]
+RewriteRule ^admin$ http://%{HTTP_HOST}/admin/ [R=301,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$    /index.php/$2/?page=$1   [L]

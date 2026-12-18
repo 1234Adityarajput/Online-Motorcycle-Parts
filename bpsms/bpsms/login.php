@@ -1,4 +1,32 @@
-<?php require_once('./config.php') ?>
+<?php require_once('./config.php');
+$login_error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'], $_POST['password'])) {
+    $email = $_POST['email'];
+    $password = md5($_POST['password']);
+    $delete_flag = 0;
+    $stmt = $conn->prepare("SELECT * from client_list where email = ? and `password` = ? and delete_flag = ? ");
+    $stmt->bind_param("ssi", $email, $password, $delete_flag);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    if ($res && $res->num_rows > 0) {
+        $data = $res->fetch_array();
+        if ($data['status'] == 1) {
+            foreach ($data as $k => $v) {
+                if (!is_numeric($k) && $k != 'password') {
+                    $_settings->set_userdata($k, $v);
+                }
+            }
+            $_settings->set_userdata('login_type', 2);
+            header('Location: ' . base_url);
+            exit;
+        } else {
+            $login_error = 'Your Account has been blocked by the management.';
+        }
+    } else {
+        $login_error = 'Incorrect Email or Password.';
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en" class="" style="height: auto;">
  <?php require_once('inc/header.php') ?>
@@ -39,8 +67,11 @@
       <p class="login-box-msg">Sign in to start your session</p>
 
       <form id="clogin-frm" action="" method="post">
+        <?php if(!empty($login_error)): ?>
+        <div class="alert alert-danger err_msg"><?= htmlspecialchars($login_error) ?></div>
+        <?php endif; ?>
         <div class="input-group mb-3">
-          <input type="email" class="form-control" name="email" autofocus placeholder="Email">
+          <input type="email" class="form-control" name="email" autofocus placeholder="Email" required>
           <div class="input-group-append">
             <div class="input-group-text">
               <span class="fas fa-user"></span>
@@ -48,7 +79,7 @@
           </div>
         </div>
         <div class="input-group mb-3">
-          <input type="password" class="form-control" name="password" placeholder="Password">
+          <input type="password" class="form-control" name="password" placeholder="Password" required>
           <div class="input-group-append">
             <div class="input-group-text">
               <span class="fas fa-lock"></span>
@@ -84,12 +115,10 @@
 </div>
 <!-- /.login-box -->
 
-<!-- jQuery -->
-<script src="plugins/jquery/jquery.min.js"></script>
 <!-- Bootstrap 4 -->
-<script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="<?= base_url ?>plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 <!-- AdminLTE App -->
-<script src="dist/js/adminlte.min.js"></script>
+<script src="<?= base_url ?>dist/js/adminlte.min.js"></script>
 
 <script>
   $(document).ready(function(){
